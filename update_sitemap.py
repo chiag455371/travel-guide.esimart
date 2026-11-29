@@ -13,6 +13,7 @@
 """
 import os
 import datetime
+import urllib.parse
 import re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -80,10 +81,11 @@ if os.path.isdir(ARTICLES):
 # sitemap 若仍寫 .html，Google 會判為「已重新導向」而不收錄。
 def canon(loc):
     if loc.endswith("/index.html"):
-        return loc[: -len("index.html")]
-    if loc.endswith(".html"):
-        return loc[: -len(".html")]
-    return loc
+        loc = loc[: -len("index.html")]
+    elif loc.endswith(".html"):
+        loc = loc[: -len(".html")]
+    # slug 若含空格等字元，sitemap 必須 URL-encode，否則 Google 讀到的是非法網址
+    return urllib.parse.quote(loc, safe=":/?&=#")
 
 
 seen = set()
